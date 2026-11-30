@@ -1,13 +1,15 @@
 use crate::crypto::{self, CryptoError};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::fs::{self, Permissions};
+use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use tempfile::Builder as TempBuilder;
 use thiserror::Error;
 use zeroize::{Zeroize, Zeroizing};
 
+#[cfg(unix)]
+use std::fs::Permissions;
 #[cfg(unix)]
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
 
@@ -271,7 +273,10 @@ pub fn read_keyfile(path: &Path) -> Result<Zeroizing<Vec<u8>>, VaultError> {
 }
 
 /// Returns the master secret from keyfile (if provided) or a masked terminal prompt.
-pub fn resolve_auth(keyfile: Option<&Path>, prompt: &str) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+pub fn resolve_auth(
+    keyfile: Option<&Path>,
+    prompt: &str,
+) -> Result<Zeroizing<Vec<u8>>, VaultError> {
     if let Some(kf) = keyfile {
         return read_keyfile(kf);
     }

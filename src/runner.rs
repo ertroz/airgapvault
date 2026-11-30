@@ -156,29 +156,60 @@ mod tests {
 
     #[test]
     fn child_process_receives_injected_env_and_propagates_exit_code() {
-        let base = vec![(OsString::from("AIRGAP_OVERRIDE_TEST"), OsString::from("old"))];
+        let mut base: Vec<(OsString, OsString)> = std::env::vars_os().collect();
+        base.push((
+            OsString::from("AIRGAP_OVERRIDE_TEST"),
+            OsString::from("old"),
+        ));
         let secrets = BTreeMap::from([
             ("AIRGAP_INJECTED_SECRET".into(), "super_secret_42".into()),
             ("AIRGAP_OVERRIDE_TEST".into(), "new_value".into()),
         ]);
         let merged = merge_env(base, &secrets);
 
-        let out = Command::new("sh")
-            .args([
-                "-c",
-                r#"printf "%s|%s" "$AIRGAP_INJECTED_SECRET" "$AIRGAP_OVERRIDE_TEST""#,
-            ])
-            .env_clear()
-            .envs(merged)
-            .output()
-            .expect("sh should execute");
-        assert!(out.status.success());
-        assert_eq!(
-            String::from_utf8_lossy(&out.stdout),
-            "super_secret_42|new_value"
-        );
+        #[cfg(unix)]
+        {
+            let out = Command::new("sh")
+                .args([
+                    "-c",
+                    r#"printf "%s|%s" "$AIRGAP_INJECTED_SECRET" "$AIRGAP_OVERRIDE_TEST""#,
+                ])
+                .env_clear()
+                .envs(merged)
+                .output()
+                .expect("sh should execute");
+            assert!(out.status.success());
+            assert_eq!(
+                String::from_utf8_lossy(&out.stdout),
+                "super_secret_42|new_value"
+            );
 
-        let code = run(&["sh".into(), "-c".into(), "exit 42".into()], &BTreeMap::new());
-        assert_eq!(code, 42);
+            let code = run(
+                &["sh".into(), "-c".into(), "exit 42".into()],
+                &BTreeMap::new(),
+            );
+            assert_eq!(code, 42);
+        }
+
+        #[cfg(windows)]
+        {
+            let out = Command::new("cmd")
+                .args(["/C", "echo %AIRGAP_INJECTED_SECRET%|%AIRGAP_OVERRIDE_TEST%"])
+                .env_clear()
+                .envs(merged)
+                .output()
+                .expect("cmd should execute");
+            assert!(out.status.success());
+            assert_eq!(
+                String::from_utf8_lossy(&out.stdout).trim(),
+                "super_secret_42|new_value"
+            );
+
+            let code = run(
+                &["cmd".into(), "/C".into(), "exit 42".into()],
+                &BTreeMap::new(),
+            );
+            assert_eq!(code, 42);
+        }
     }
 }

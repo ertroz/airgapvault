@@ -124,26 +124,56 @@ fn end_to_end_cli_workflow() {
     );
 
     // 5. run injects env and propagates exit code
-    let out = Command::new(bin())
-        .args([
-            "--vault",
-            vault_path.to_str().unwrap(),
-            "--keyfile",
-            keyfile1.to_str().unwrap(),
-            "run",
-            "-p",
-            "myapp",
-            "-e",
-            "prod",
-            "--",
-            "sh",
-            "-c",
-            r#"printf "%s|%s" "$DB_HOST" "$EXTRA_TOKEN"; exit 7"#,
-        ])
-        .output()
-        .unwrap();
-    assert_eq!(out.status.code(), Some(7));
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "localhost|tok_123");
+    #[cfg(unix)]
+    {
+        let out = Command::new(bin())
+            .args([
+                "--vault",
+                vault_path.to_str().unwrap(),
+                "--keyfile",
+                keyfile1.to_str().unwrap(),
+                "run",
+                "-p",
+                "myapp",
+                "-e",
+                "prod",
+                "--",
+                "sh",
+                "-c",
+                r#"printf "%s|%s" "$DB_HOST" "$EXTRA_TOKEN"; exit 7"#,
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(7));
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "localhost|tok_123");
+    }
+
+    #[cfg(windows)]
+    {
+        let out = Command::new(bin())
+            .args([
+                "--vault",
+                vault_path.to_str().unwrap(),
+                "--keyfile",
+                keyfile1.to_str().unwrap(),
+                "run",
+                "-p",
+                "myapp",
+                "-e",
+                "prod",
+                "--",
+                "cmd",
+                "/C",
+                "echo %DB_HOST%^|%EXTRA_TOKEN% & exit /b 7",
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(7));
+        assert_eq!(
+            String::from_utf8_lossy(&out.stdout).trim(),
+            "localhost|tok_123"
+        );
+    }
 
     // 6. passwd rotates keyfile
     let out = Command::new(bin())
@@ -215,4 +245,20 @@ fn end_to_end_cli_workflow() {
         .output()
         .unwrap();
     assert!(out.status.success());
+}
+
+#[test]
+fn version_command_and_flag() {
+    let out = Command::new(bin()).arg("version").output().unwrap();
+    assert!(out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("airgapvault 2.0.0"));
+    assert!(stdout.contains("AGV2"));
+
+    let out_flag = Command::new(bin()).arg("--version").output().unwrap();
+    assert!(out_flag.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&out_flag.stdout).trim(),
+        "airgapvault 2.0.0"
+    );
 }

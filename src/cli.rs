@@ -116,6 +116,9 @@ pub enum Commands {
         #[arg(long, value_name = "PATH")]
         new_keyfile: Option<PathBuf>,
     },
+
+    /// Print version and vault format information
+    Version,
 }
 
 pub fn execute(cli: Cli) -> i32 {
@@ -419,6 +422,15 @@ fn run_command(
 
             vault::save(&path, &v, &new_secret)?;
             println!("Vault re-encrypted successfully at {}", path.display());
+            Ok(0)
+        }
+
+        Commands::Version => {
+            println!(
+                "{} {} (AGV2: Argon2id + XChaCha20-Poly1305)",
+                env!("CARGO_PKG_NAME"),
+                env!("CARGO_PKG_VERSION")
+            );
             Ok(0)
         }
     }
