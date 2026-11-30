@@ -2,7 +2,7 @@ use std::fs;
 use std::process::Command;
 
 fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_airgapvault")
+    env!("CARGO_BIN_EXE_agv")
 }
 
 #[test]
@@ -249,16 +249,15 @@ fn end_to_end_cli_workflow() {
 
 #[test]
 fn version_command_and_flag() {
+    let expected = format!("agv {}", env!("CARGO_PKG_VERSION"));
+
     let out = Command::new(bin()).arg("version").output().unwrap();
     assert!(out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("airgapvault 2.0.0"));
+    assert!(stdout.contains(&expected));
     assert!(stdout.contains("AGV2"));
 
     let out_flag = Command::new(bin()).arg("--version").output().unwrap();
     assert!(out_flag.status.success());
-    assert_eq!(
-        String::from_utf8_lossy(&out_flag.stdout).trim(),
-        "airgapvault 2.0.0"
-    );
+    assert_eq!(String::from_utf8_lossy(&out_flag.stdout).trim(), expected);
 }

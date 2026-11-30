@@ -1,4 +1,4 @@
-BINARY=airgapvault
+BINARY=agv
 DIST=dist
 
 .PHONY: all test clippy build clean

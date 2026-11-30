@@ -788,12 +788,12 @@
           <span class="hero-tag">Single Rust binary · Zero runtime dependencies</span>
           <h1>Keep <code>.env</code> secrets encrypted. Inject at runtime only.</h1>
           <p class="hero-sub">
-            <code>airgapvault</code> stores secrets in a single encrypted <code>.agv</code> vault file and loads them straight into child process memory via <code>airgapvault run</code> — no cloud account, no daemon, and no plaintext <code>.env</code> left on disk.
+            <code>agv</code> (airgapvault) stores secrets in a single encrypted <code>.agv</code> vault file and loads them straight into child process memory via <code>agv run</code> — no cloud account, no daemon, and no plaintext <code>.env</code> left on disk.
           </p>
           <div class="hero-actions">
             <a href="#install" class="btn btn-primary">Install &amp; Setup</a>
             <a href="#commands" class="btn btn-secondary">CLI Reference</a>
-            <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">v2.0.0 Release</a>
+            <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.1.0" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">v2.1.0 Release</a>
           </div>
           <dl class="spec-strip">
             <div class="spec-item">
@@ -813,7 +813,7 @@
 
         <div class="terminal-card" aria-label="Interactive CLI examples">
           <div class="terminal-header">
-            <span class="terminal-title">session · airgapvault</span>
+            <span class="terminal-title">session · agv</span>
             <div class="terminal-tabs" role="tablist" aria-label="CLI output examples">
               <button type="button" class="term-tab active" id="tab-workflow" data-term="workflow" role="tab" aria-selected="true" aria-controls="terminal-output" tabindex="0">workflow</button>
               <button type="button" class="term-tab" id="tab-import" data-term="import" role="tab" aria-selected="false" aria-controls="terminal-output" tabindex="-1">import</button>
@@ -821,13 +821,13 @@
             </div>
           </div>
           <div class="terminal-body" id="terminal-output" role="tabpanel" aria-labelledby="tab-workflow" tabindex="0"><span class="t-comment"># 1. Initialize your encrypted vault</span>
-<span class="t-prompt">$</span> airgapvault init
+<span class="t-prompt">$</span> agv init
 <span class="t-out">Enter new master passphrase:</span>
 <span class="t-out">Confirm master passphrase:</span>
 <span class="t-ok">Initialized empty vault at /home/user/.airgapvault/vault.agv</span>
 
 <span class="t-comment"># 2. Run your app with zero .env files on disk</span>
-<span class="t-prompt">$</span> airgapvault run -p myapp -e prod -- node server.js
+<span class="t-prompt">$</span> agv run -p myapp -e prod -- node server.js
 <span class="t-out">Enter master passphrase:</span>
 <span class="t-ok">[server] listening on :8080 (DB_HOST injected in memory)</span></div>
         </div>
@@ -838,7 +838,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Install &amp; First Vault</h2>
-          <p>Download the <code>v2.0.0</code> native binary directly from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">GitHub Releases</a> (verify with <a href="https://github.com/ertroz/airgapvault/releases/download/v2.0.0/checksums.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">checksums.txt</a>) or build from source.</p>
+          <p>Download the <code>v2.1.0</code> native binary directly from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">GitHub Releases</a> (verify with <a href="https://github.com/ertroz/airgapvault/releases/download/v2.1.0/checksums.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">checksums.txt</a>) or build from source.</p>
         </div>
 
         <div class="os-switcher" role="tablist" aria-label="Installation method">
@@ -849,14 +849,14 @@
         </div>
 
         <div class="install-panel" id="install-panel" role="tabpanel" aria-labelledby="os-tab-macos">
-          <p class="install-note" id="install-note">Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> and installs to <code>/usr/local/bin</code>:</p>
+          <p class="install-note" id="install-note">Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer">v2.1.0</a> and installs to <code>/usr/local/bin</code>:</p>
           <div class="code-box">
             <pre><code id="install-code">case "$(uname -m)" in arm64|aarch64) ARCH=arm64;; *) ARCH=amd64;; esac
-curl -fsSL -o airgapvault \
-  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-darwin-${ARCH}"
-chmod +x airgapvault
-sudo mv airgapvault /usr/local/bin/airgapvault
-airgapvault --help</code></pre>
+curl -fsSL -o agv \
+  "https://github.com/ertroz/airgapvault/releases/download/v2.1.0/agv-darwin-${ARCH}"
+chmod +x agv
+sudo mv agv /usr/local/bin/agv
+agv --help</code></pre>
             <button type="button" class="copy-btn" data-copy-target="install-code">Copy</button>
           </div>
         </div>
@@ -869,7 +869,7 @@ airgapvault --help</code></pre>
               <p>Creates <code>~/.airgapvault/vault.agv</code> (mode <code>0600</code>) protected by a masked passphrase entered twice.</p>
             </div>
             <div class="code-box">
-              <pre><code id="step1-code">airgapvault init</code></pre>
+              <pre><code id="step1-code">agv init</code></pre>
               <button type="button" class="copy-btn" data-copy-target="step1-code">Copy</button>
             </div>
           </div>
@@ -881,7 +881,7 @@ airgapvault --help</code></pre>
               <p>Parses comments, quotes, and <code>export</code> lines into <code>project/env</code>, then deletes the plaintext file.</p>
             </div>
             <div class="code-box">
-              <pre><code id="step2-code">airgapvault import myapp/dev .env --delete-source</code></pre>
+              <pre><code id="step2-code">agv import myapp/dev .env --delete-source</code></pre>
               <button type="button" class="copy-btn" data-copy-target="step2-code">Copy</button>
             </div>
           </div>
@@ -893,7 +893,7 @@ airgapvault --help</code></pre>
               <p>Omit <code>=VALUE</code> to enter the secret interactively with terminal echo disabled.</p>
             </div>
             <div class="code-box">
-              <pre><code id="step3-code">airgapvault set myapp/prod API_SECRET</code></pre>
+              <pre><code id="step3-code">agv set myapp/prod API_SECRET</code></pre>
               <button type="button" class="copy-btn" data-copy-target="step3-code">Copy</button>
             </div>
           </div>
@@ -905,7 +905,7 @@ airgapvault --help</code></pre>
               <p>Decrypts secrets into the child process env and forwards <code>SIGINT</code>, <code>SIGTERM</code>, and exit code.</p>
             </div>
             <div class="code-box">
-              <pre><code id="step4-code">airgapvault run -p myapp -e dev -- npm run dev</code></pre>
+              <pre><code id="step4-code">agv run -p myapp -e dev -- npm run dev</code></pre>
               <button type="button" class="copy-btn" data-copy-target="step4-code">Copy</button>
             </div>
           </div>
@@ -963,7 +963,7 @@ airgapvault --help</code></pre>
       <div class="container">
         <div class="section-head">
           <h2>CLI Reference</h2>
-          <p>All 10 subcommands and global flags supported by <code>airgapvault</code>.</p>
+          <p>All 10 subcommands and global flags supported by <code>agv</code>.</p>
         </div>
 
         <div class="cmd-toolbar">
@@ -981,43 +981,43 @@ airgapvault --help</code></pre>
             </thead>
             <tbody>
               <tr>
-                <td class="cmd-syntax">airgapvault init [--force]</td>
+                <td class="cmd-syntax">agv init [--force]</td>
                 <td>Create a new encrypted vault with a master passphrase (prompted twice) or <code>--keyfile</code>.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault set &lt;proj&gt;/&lt;env&gt; &lt;KEY&gt;[=&lt;VAL&gt;]</td>
+                <td class="cmd-syntax">agv set &lt;proj&gt;/&lt;env&gt; &lt;KEY&gt;[=&lt;VAL&gt;]</td>
                 <td>Add or update a secret. Omit <code>=&lt;VAL&gt;</code> for masked interactive input without shell history.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault get &lt;proj&gt;/&lt;env&gt; &lt;KEY&gt;</td>
+                <td class="cmd-syntax">agv get &lt;proj&gt;/&lt;env&gt; &lt;KEY&gt;</td>
                 <td>Print a single secret value to stdout (omits trailing newline when piped).</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault list [&lt;proj&gt;[/&lt;env&gt;]] [--reveal]</td>
+                <td class="cmd-syntax">agv list [&lt;proj&gt;[/&lt;env&gt;]] [--reveal]</td>
                 <td>List projects, environments, or keys. Pass <code>--reveal</code> to print values as <code>KEY=VAL</code>.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault rm &lt;proj&gt;[/&lt;env&gt; [&lt;KEY&gt;]] [-y]</td>
+                <td class="cmd-syntax">agv rm &lt;proj&gt;[/&lt;env&gt; [&lt;KEY&gt;]] [-y]</td>
                 <td>Remove a key, environment, or project. Prompts for confirmation unless <code>-y</code> / <code>--yes</code> is set.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault import &lt;proj&gt;/&lt;env&gt; &lt;.env&gt; [--delete-source]</td>
+                <td class="cmd-syntax">agv import &lt;proj&gt;/&lt;env&gt; &lt;.env&gt; [--delete-source]</td>
                 <td>Import an existing <code>.env</code> file (comments, <code>export</code>, quotes) and optionally delete the source file.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault run -p &lt;proj&gt; -e &lt;env&gt; -- &lt;cmd...&gt;</td>
+                <td class="cmd-syntax">agv run -p &lt;proj&gt; -e &lt;env&gt; -- &lt;cmd...&gt;</td>
                 <td>Decrypt in memory, inject into child process env, and forward <code>SIGINT</code>/<code>SIGTERM</code> and exit code.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault export &lt;proj&gt;/&lt;env&gt; --format dotenv</td>
+                <td class="cmd-syntax">agv export &lt;proj&gt;/&lt;env&gt; --format dotenv</td>
                 <td>Fallback export that prints <code>.env</code> formatted secrets to stdout.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault passwd [--new-keyfile &lt;path&gt;]</td>
+                <td class="cmd-syntax">agv passwd [--new-keyfile &lt;path&gt;]</td>
                 <td>Rotate the master passphrase or keyfile and re-encrypt the vault with a fresh salt and nonce.</td>
               </tr>
               <tr>
-                <td class="cmd-syntax">airgapvault version</td>
+                <td class="cmd-syntax">agv version</td>
                 <td>Print the CLI version and vault format details (<code>--version</code> / <code>-V</code> also supported).</td>
               </tr>
             </tbody>
@@ -1035,7 +1035,7 @@ airgapvault --help</code></pre>
 
   <footer>
     <div class="container footer-inner">
-      <span>airgapvault v2.0.0 · Rust native binary · Argon2id + XChaCha20-Poly1305</span>
+      <span>agv (airgapvault) v2.1.0 · Rust native binary · Argon2id + XChaCha20-Poly1305</span>
       <div class="footer-links">
         <a href="https://github.com/ertroz/airgapvault" target="_blank" rel="noopener noreferrer">Source</a>
         <a href="https://github.com/ertroz/airgapvault/releases" target="_blank" rel="noopener noreferrer">Releases</a>
@@ -1049,54 +1049,54 @@ airgapvault --help</code></pre>
   <script>
     const osConfigs = {
       macos: {
-        note: 'Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> and installs to <code>/usr/local/bin</code>:',
+        note: 'Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer">v2.1.0</a> and installs to <code>/usr/local/bin</code>:',
         code: `case "$(uname -m)" in arm64|aarch64) ARCH=arm64;; *) ARCH=amd64;; esac
-curl -fsSL -o airgapvault \\
-  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-darwin-\${ARCH}"
-chmod +x airgapvault
-sudo mv airgapvault /usr/local/bin/airgapvault
-airgapvault --help`
+curl -fsSL -o agv \\
+  "https://github.com/ertroz/airgapvault/releases/download/v2.1.0/agv-darwin-\${ARCH}"
+chmod +x agv
+sudo mv agv /usr/local/bin/agv
+agv --help`
       },
       linux: {
-        note: 'Downloads <code>linux-amd64</code> or <code>linux-arm64</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> and installs to <code>~/.local/bin</code>:',
+        note: 'Downloads <code>linux-amd64</code> or <code>linux-arm64</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer">v2.1.0</a> and installs to <code>~/.local/bin</code>:',
         code: `case "$(uname -m)" in aarch64|arm64) ARCH=arm64;; *) ARCH=amd64;; esac
 mkdir -p ~/.local/bin
-curl -fsSL -o ~/.local/bin/airgapvault \\
-  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-linux-\${ARCH}"
-chmod +x ~/.local/bin/airgapvault
-~/.local/bin/airgapvault --help`
+curl -fsSL -o ~/.local/bin/agv \\
+  "https://github.com/ertroz/airgapvault/releases/download/v2.1.0/agv-linux-\${ARCH}"
+chmod +x ~/.local/bin/agv
+~/.local/bin/agv --help`
       },
       windows: {
-        note: 'Downloads <code>airgapvault-windows-amd64.exe</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> into <code>$HOME\\bin</code> and adds it to User PATH:',
+        note: 'Downloads <code>agv-windows-amd64.exe</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.1.0" target="_blank" rel="noopener noreferrer">v2.1.0</a> into <code>$HOME\\bin</code> and adds it to User PATH:',
         code: `New-Item -ItemType Directory -Force "$HOME\\bin" | Out-Null
-curl.exe -fsSL -o "$HOME\\bin\\airgapvault.exe" \`
-  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-windows-amd64.exe"
+curl.exe -fsSL -o "$HOME\\bin\\agv.exe" \`
+  "https://github.com/ertroz/airgapvault/releases/download/v2.1.0/agv-windows-amd64.exe"
 [Environment]::SetEnvironmentVariable("Path", $env:Path + ";$HOME\\bin", "User")
 # Reopen PowerShell, then verify:
-airgapvault --help`
+agv --help`
       },
       source: {
         note: 'Requires Rust toolchain (Cargo). Build an optimized, stripped release binary directly from source:',
         code: `git clone https://github.com/ertroz/airgapvault.git
 cd airgapvault
 cargo build --release
-./target/release/airgapvault --help`
+./target/release/agv --help`
       }
     };
 
     const termConfigs = {
       workflow: `<span class="t-comment"># 1. Initialize your encrypted vault</span>
-<span class="t-prompt">$</span> airgapvault init
+<span class="t-prompt">$</span> agv init
 <span class="t-out">Enter new master passphrase:</span>
 <span class="t-out">Confirm master passphrase:</span>
 <span class="t-ok">Initialized empty vault at /home/user/.airgapvault/vault.agv</span>
 
 <span class="t-comment"># 2. Run your app with zero .env files on disk</span>
-<span class="t-prompt">$</span> airgapvault run -p myapp -e prod -- node server.js
+<span class="t-prompt">$</span> agv run -p myapp -e prod -- node server.js
 <span class="t-out">Enter master passphrase:</span>
 <span class="t-ok">[server] listening on :8080 (DB_HOST injected in memory)</span>`,
       import: `<span class="t-comment"># Migrate an existing .env file and remove the plaintext copy</span>
-<span class="t-prompt">$</span> airgapvault import myapp/dev .env --delete-source
+<span class="t-prompt">$</span> agv import myapp/dev .env --delete-source
 <span class="t-out">Enter master passphrase:</span>
 <span class="t-ok">Imported 6 secrets into myapp/dev</span>
 <span class="t-ok">Deleted source file .env</span>
@@ -1104,7 +1104,7 @@ cargo build --release
 <span class="t-prompt">$</span> ls -la .env
 <span class="t-out">ls: cannot access '.env': No such file or directory</span>`,
       list: `<span class="t-comment"># Inspect stored keys without revealing secret values</span>
-<span class="t-prompt">$</span> airgapvault list myapp/dev
+<span class="t-prompt">$</span> agv list myapp/dev
 <span class="t-out">Enter master passphrase:</span>
 <span class="t-out">API_KEY</span>
 <span class="t-out">DATABASE_URL</span>

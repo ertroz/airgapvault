@@ -9,10 +9,10 @@ use zeroize::{Zeroize, Zeroizing};
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "airgapvault",
+    name = "agv",
     version,
     about = "Offline-first encrypted secret & environment variable manager",
-    long_about = "airgapvault eliminates plaintext .env files on disk by storing secrets in an Argon2id + XChaCha20-Poly1305 encrypted vault and injecting them directly into child process memory."
+    long_about = "agv (airgapvault) eliminates plaintext .env files on disk by storing secrets in an Argon2id + XChaCha20-Poly1305 encrypted vault and injecting them directly into child process memory."
 )]
 pub struct Cli {
     /// Path to vault file (overrides AIRGAPVAULT_FILE and ~/.airgapvault/vault.agv)
@@ -428,7 +428,7 @@ fn run_command(
         Commands::Version => {
             println!(
                 "{} {} (AGV2: Argon2id + XChaCha20-Poly1305)",
-                env!("CARGO_PKG_NAME"),
+                env!("CARGO_BIN_NAME"),
                 env!("CARGO_PKG_VERSION")
             );
             Ok(0)
