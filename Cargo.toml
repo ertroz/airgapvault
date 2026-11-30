@@ -1,0 +1,30 @@
+[package]
+name = "airgapvault"
+version = "0.2.0"
+edition = "2024"
+description = "Offline-first, single-binary encrypted secret and environment variable manager"
+license = "MIT"
+
+[dependencies]
+argon2 = "0.5"
+chacha20poly1305 = { version = "0.10", features = ["std"] }
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+getrandom = "0.2"
+rpassword = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+zeroize = { version = "1", features = ["derive"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+signal-hook = "0.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

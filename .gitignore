@@ -1,6 +1,7 @@
-# Compiled binaries
+# Compiled binaries & Cargo build artifacts
 /airgapvault
 /dist/
+/target/
 *.exe
 
 # Local vault files

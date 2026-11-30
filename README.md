@@ -1,23 +1,26 @@
 # airgapvault
 
-`airgapvault` is an offline-first, single-binary secret and environment variable manager written in Go. It eliminates the need to store plaintext `.env` files in project directories by keeping secrets in an encrypted vault and injecting them directly into child process memory at runtime.
+`airgapvault` is an offline-first, single-binary secret and environment variable manager written in Rust. It eliminates the need to store plaintext `.env` files in project directories by keeping secrets in an encrypted vault and injecting them directly into child process memory at runtime.
 
 ## Core Principles
 
 - **Zero plaintext `.env` on disk**: Secrets are decrypted only in memory and injected directly into the child process environment via `airgapvault run`.
-- **100% Offline & Portable**: No cloud services, daemons, or network access required. Just one static binary and one encrypted `.agv` file.
-- **Authenticated Encryption**: Uses **Argon2id** (`time=3`, `memory=64 MiB`, `threads=4`) for key derivation and **AES-256-GCM** with authenticated header metadata (AAD). Every write generates a fresh random salt & nonce and performs an atomic write (`temp file + fsync + rename`).
+- **100% Offline & Portable**: No cloud services, daemons, or network access required. Just one native binary and one encrypted `.agv` file.
+- **Authenticated Encryption (`AGV2`)**: Uses **Argon2id** (`time=3`, `memory=64 MiB`, `threads=4`) for key derivation and **XChaCha20-Poly1305** (24-byte random nonce) with authenticated binary header metadata (AAD). Every write generates a fresh random 16-byte salt & 24-byte nonce and performs an atomic write (`temp file + fsync + rename`).
+- **Strict Memory Zeroization**: Passphrases, derived keys, decrypted JSON buffers, and secret values are explicitly zeroized in memory via `zeroize` on drop.
 
-## Build (Static Binary)
+## Build (Release Binary)
 
 ```bash
-CGO_ENABLED=0 go build -ldflags="-s -w" -o airgapvault .
+cargo build --release
 ```
 
-To cross-compile for another airgapped Linux/macOS host:
+The optimized, stripped binary is output to `target/release/airgapvault`.
+
+To run tests:
 
 ```bash
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o airgapvault .
+cargo test
 ```
 
 ## Quick Start
@@ -81,9 +84,9 @@ airgapvault passwd
 
 ## Security Notes
 
-- **Vault File Format (`AGV1`)**:
-  `[4B Magic "AGV1"] [4B HeaderLen] [JSON Header] [AES-256-GCM Ciphertext + Tag]`
-  The JSON header (version, Argon2id parameters, salt, nonce) is passed as Additional Authenticated Data (AAD) to AES-256-GCM so any tampering with metadata is rejected.
+- **Vault File Format (`AGV2`)**:
+  `[4B Magic "AGV2"] [1B Version=2] [1B KDF=Argon2id] [1B Cipher=XChaCha20-Poly1305] [1B Reserved=0] [4B t_cost] [4B m_cost_kib] [4B p_cost] [16B Salt] [24B Nonce] [XChaCha20-Poly1305 Ciphertext + 16B Tag]`
+  The entire 60-byte binary header is passed as Additional Authenticated Data (AAD) to XChaCha20-Poly1305 so any tampering with header metadata or parameters is rejected.
 - **File Permissions**: Vault directories are created with `0700` and vault files with `0600`.
 - **Shell History**: Prefer `airgapvault set <project>/<env> <KEY>` (interactive masked prompt) or `airgapvault import` instead of passing secret values on the command line.
-- **Memory & Child Processes**: Master passphrases and decrypted vault JSON buffers are cleared (`clear()`) in memory after use. During `airgapvault run`, secrets are passed via environment variables to the child process (inherent to Unix process environments).
+- **Memory & Child Processes**: Master passphrases, derived keys, and decrypted vault buffers are zeroized after use. During `airgapvault run`, secrets are passed via environment variables to the child process (inherent to Unix process environments).
