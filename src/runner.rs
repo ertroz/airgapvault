@@ -194,12 +194,15 @@ mod tests {
         #[cfg(windows)]
         {
             let out = Command::new("cmd")
-                .args(["/C", "echo %AIRGAP_INJECTED_SECRET%|%AIRGAP_OVERRIDE_TEST%"])
+                .args([
+                    "/C",
+                    "echo %AIRGAP_INJECTED_SECRET%^|%AIRGAP_OVERRIDE_TEST%",
+                ])
                 .env_clear()
                 .envs(merged)
                 .output()
                 .expect("cmd should execute");
-            assert!(out.status.success());
+            assert!(out.status.success(), "cmd failed: {out:?}");
             assert_eq!(
                 String::from_utf8_lossy(&out.stdout).trim(),
                 "super_secret_42|new_value"
