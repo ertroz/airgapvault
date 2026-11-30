@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#111210" />
   <title>airgapvault — Offline-First Encrypted Secret Manager</title>
-  <meta name="description" content="Single-binary Go CLI that replaces plaintext .env files with an Argon2id + AES-256-GCM encrypted vault and injects secrets into child process memory." />
+  <meta name="description" content="Single-binary Rust CLI that replaces plaintext .env files with an Argon2id + XChaCha20-Poly1305 encrypted vault and injects secrets into child process memory." />
   <meta property="og:title" content="airgapvault — Offline-First Encrypted Secret Manager" />
   <meta property="og:description" content="Keep .env secrets in one encrypted .agv vault and inject them directly into process memory. Zero cloud dependencies." />
   <meta property="og:type" content="website" />
@@ -785,7 +785,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="hero-tag">Single Go binary · Zero runtime dependencies</span>
+          <span class="hero-tag">Single Rust binary · Zero runtime dependencies</span>
           <h1>Keep <code>.env</code> secrets encrypted. Inject at runtime only.</h1>
           <p class="hero-sub">
             <code>airgapvault</code> stores secrets in a single encrypted <code>.agv</code> vault file and loads them straight into child process memory via <code>airgapvault run</code> — no cloud account, no daemon, and no plaintext <code>.env</code> left on disk.
@@ -793,12 +793,12 @@
           <div class="hero-actions">
             <a href="#install" class="btn btn-primary">Install &amp; Setup</a>
             <a href="#commands" class="btn btn-secondary">CLI Reference</a>
-            <a href="https://github.com/ertroz/airgapvault/releases/tag/v0.1" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">v0.1 Release</a>
+            <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">v2.0.0 Release</a>
           </div>
           <dl class="spec-strip">
             <div class="spec-item">
               <dt>Encryption</dt>
-              <dd>Argon2id + AES-256-GCM</dd>
+              <dd>Argon2id + XChaCha20-Poly1305</dd>
             </div>
             <div class="spec-item">
               <dt>Targets</dt>
@@ -838,7 +838,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Install &amp; First Vault</h2>
-          <p>Download the <code>v0.1</code> static binary directly from <a href="https://github.com/ertroz/airgapvault/releases/tag/v0.1" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">GitHub Releases</a> (verify with <a href="https://github.com/ertroz/airgapvault/releases/download/v0.1/checksums.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">checksums.txt</a>) or build from source.</p>
+          <p>Download the <code>v2.0.0</code> native binary directly from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">GitHub Releases</a> (verify with <a href="https://github.com/ertroz/airgapvault/releases/download/v2.0.0/checksums.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">checksums.txt</a>) or build from source.</p>
         </div>
 
         <div class="os-switcher" role="tablist" aria-label="Installation method">
@@ -849,11 +849,11 @@
         </div>
 
         <div class="install-panel" id="install-panel" role="tabpanel" aria-labelledby="os-tab-macos">
-          <p class="install-note" id="install-note">Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v0.1" target="_blank" rel="noopener noreferrer">v0.1</a> and installs to <code>/usr/local/bin</code>:</p>
+          <p class="install-note" id="install-note">Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> and installs to <code>/usr/local/bin</code>:</p>
           <div class="code-box">
             <pre><code id="install-code">case "$(uname -m)" in arm64|aarch64) ARCH=arm64;; *) ARCH=amd64;; esac
 curl -fsSL -o airgapvault \
-  "https://github.com/ertroz/airgapvault/releases/download/v0.1/airgapvault-darwin-${ARCH}"
+  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-darwin-${ARCH}"
 chmod +x airgapvault
 sudo mv airgapvault /usr/local/bin/airgapvault
 airgapvault --help</code></pre>
@@ -920,24 +920,24 @@ airgapvault --help</code></pre>
           <p><code>.agv</code> files use a compact binary envelope so header parameters and ciphertext are authenticated together before decryption.</p>
         </div>
 
-        <div class="wire-format" aria-label="AGV1 binary vault file format">
-          <div class="wire-caption">AGV1 Binary File Layout</div>
+        <div class="wire-format" aria-label="AGV2 binary vault file format">
+          <div class="wire-caption">AGV2 Binary File Layout (60-byte AAD Header)</div>
           <div class="wire-segments">
-            <div class="wire-seg">
+            <div class="wire-seg aad">
               <span class="wire-bytes">4 bytes</span>
-              <span class="wire-label">Magic "AGV1"</span>
-            </div>
-            <div class="wire-seg">
-              <span class="wire-bytes">4 bytes (uint32)</span>
-              <span class="wire-label">HeaderLen</span>
+              <span class="wire-label">Magic "AGV2"</span>
             </div>
             <div class="wire-seg aad">
-              <span class="wire-bytes">HeaderLen bytes (AAD)</span>
-              <span class="wire-label">JSON: kdf, salt, nonce</span>
+              <span class="wire-bytes">16 bytes</span>
+              <span class="wire-label">Version, KDF, Cipher &amp; Argon2 Params</span>
+            </div>
+            <div class="wire-seg aad">
+              <span class="wire-bytes">40 bytes</span>
+              <span class="wire-label">16B Salt + 24B Nonce</span>
             </div>
             <div class="wire-seg">
               <span class="wire-bytes">Remaining bytes</span>
-              <span class="wire-label">AES-256-GCM Ciphertext + Tag</span>
+              <span class="wire-label">XChaCha20-Poly1305 Ciphertext + 16B Tag</span>
             </div>
           </div>
         </div>
@@ -945,7 +945,7 @@ airgapvault --help</code></pre>
         <div class="spec-list">
           <div class="spec-block">
             <h3>Argon2id + AAD Authentication</h3>
-            <p>Keys are derived with <code>Argon2id</code> (<code>memory=64 MiB</code>, <code>time=3</code>, <code>threads=4</code>). The JSON header is passed as Additional Authenticated Data to <code>AES-256-GCM</code> so metadata tampering fails authentication.</p>
+            <p>Keys are derived with <code>Argon2id</code> (<code>memory=64 MiB</code>, <code>time=3</code>, <code>threads=4</code>). The 60-byte binary header is passed as Additional Authenticated Data (AAD) to <code>XChaCha20-Poly1305</code> so metadata tampering fails authentication.</p>
           </div>
           <div class="spec-block">
             <h3>Atomic Writes &amp; Permissions</h3>
@@ -953,7 +953,7 @@ airgapvault --help</code></pre>
           </div>
           <div class="spec-block">
             <h3>Memory Zeroing &amp; Keyfiles</h3>
-            <p>Passphrase and decrypted vault buffers are zeroed with <code>clear()</code> after use. Airgapped CI or containers can unlock non-interactively via <code>--keyfile &lt;path&gt;</code> and <code>AIRGAPVAULT_FILE</code>.</p>
+            <p>Passphrases, derived keys, and decrypted vault buffers are strictly zeroized in memory with <code>zeroize</code> on drop. Airgapped CI or containers can unlock non-interactively via <code>--keyfile &lt;path&gt;</code> and <code>AIRGAPVAULT_FILE</code>.</p>
           </div>
         </div>
       </div>
@@ -1031,11 +1031,11 @@ airgapvault --help</code></pre>
 
   <footer>
     <div class="container footer-inner">
-      <span>airgapvault · Go static binary · Argon2id + AES-256-GCM</span>
+      <span>airgapvault v2.0.0 · Rust native binary · Argon2id + XChaCha20-Poly1305</span>
       <div class="footer-links">
         <a href="https://github.com/ertroz/airgapvault" target="_blank" rel="noopener noreferrer">Source</a>
         <a href="https://github.com/ertroz/airgapvault/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <span>Cross-compile: <code>make build-all</code></span>
+        <span>Release build: <code>cargo build --release</code></span>
       </div>
     </div>
   </footer>
@@ -1045,38 +1045,38 @@ airgapvault --help</code></pre>
   <script>
     const osConfigs = {
       macos: {
-        note: 'Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v0.1" target="_blank" rel="noopener noreferrer">v0.1</a> and installs to <code>/usr/local/bin</code>:',
+        note: 'Downloads <code>darwin-arm64</code> (Apple Silicon) or <code>darwin-amd64</code> (Intel) from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> and installs to <code>/usr/local/bin</code>:',
         code: `case "$(uname -m)" in arm64|aarch64) ARCH=arm64;; *) ARCH=amd64;; esac
 curl -fsSL -o airgapvault \\
-  "https://github.com/ertroz/airgapvault/releases/download/v0.1/airgapvault-darwin-\${ARCH}"
+  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-darwin-\${ARCH}"
 chmod +x airgapvault
 sudo mv airgapvault /usr/local/bin/airgapvault
 airgapvault --help`
       },
       linux: {
-        note: 'Downloads <code>linux-amd64</code> or <code>linux-arm64</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v0.1" target="_blank" rel="noopener noreferrer">v0.1</a> and installs to <code>~/.local/bin</code>:',
+        note: 'Downloads <code>linux-amd64</code> or <code>linux-arm64</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> and installs to <code>~/.local/bin</code>:',
         code: `case "$(uname -m)" in aarch64|arm64) ARCH=arm64;; *) ARCH=amd64;; esac
 mkdir -p ~/.local/bin
 curl -fsSL -o ~/.local/bin/airgapvault \\
-  "https://github.com/ertroz/airgapvault/releases/download/v0.1/airgapvault-linux-\${ARCH}"
+  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-linux-\${ARCH}"
 chmod +x ~/.local/bin/airgapvault
 ~/.local/bin/airgapvault --help`
       },
       windows: {
-        note: 'Downloads <code>airgapvault-windows-amd64.exe</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v0.1" target="_blank" rel="noopener noreferrer">v0.1</a> into <code>$HOME\\bin</code> and adds it to User PATH:',
+        note: 'Downloads <code>airgapvault-windows-amd64.exe</code> from <a href="https://github.com/ertroz/airgapvault/releases/tag/v2.0.0" target="_blank" rel="noopener noreferrer">v2.0.0</a> into <code>$HOME\\bin</code> and adds it to User PATH:',
         code: `New-Item -ItemType Directory -Force "$HOME\\bin" | Out-Null
 curl.exe -fsSL -o "$HOME\\bin\\airgapvault.exe" \`
-  "https://github.com/ertroz/airgapvault/releases/download/v0.1/airgapvault-windows-amd64.exe"
+  "https://github.com/ertroz/airgapvault/releases/download/v2.0.0/airgapvault-windows-amd64.exe"
 [Environment]::SetEnvironmentVariable("Path", $env:Path + ";$HOME\\bin", "User")
 # Reopen PowerShell, then verify:
 airgapvault --help`
       },
       source: {
-        note: 'Requires Go 1.26+. Build a static binary with <code>CGO_ENABLED=0</code> directly from source:',
+        note: 'Requires Rust toolchain (Cargo). Build an optimized, stripped release binary directly from source:',
         code: `git clone https://github.com/ertroz/airgapvault.git
 cd airgapvault
-make build
-./airgapvault --help`
+cargo build --release
+./target/release/airgapvault --help`
       }
     };
 
